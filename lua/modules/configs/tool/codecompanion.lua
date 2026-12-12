@@ -16,13 +16,17 @@ return function()
 				or (adapter.type == "openai-compatible" and "openai_compatible")
 				or adapter_key
 			local models = ai.get_adapter_models(adapter)
+			local default_model = ai.get_adapter_default_model(adapter)
+			if adapter_key == codecompanion_adapter then
+				default_model = vim.g.current_chat_model or default_model
+			end
 			local opts = {
 				env = {
 					api_key = ai.get_adapter_api_key(adapter),
 				},
 				schema = {
 					model = {
-						default = vim.g.current_chat_model or ai.get_adapter_default_model(adapter),
+						default = default_model,
 					},
 				},
 			}
@@ -36,7 +40,17 @@ return function()
 				opts.env.chat_url = adapter.chat_url or "/v1/chat/completions"
 			end
 
-			return require("codecompanion.adapters").extend(adapter_name, opts)
+			local http_adapter = require("codecompanion.adapters").extend(adapter_name, opts)
+			if adapter_name == "openai" then
+				-- Let the Responses API apply its sampling defaults for the selected model.
+				for _, key in ipairs({ "temperature", "top_p", "top_logprobs" }) do
+					local parameter = http_adapter.schema[key]
+					if parameter then
+						parameter.default = nil
+					end
+				end
+			end
+			return http_adapter
 		end
 	end
 

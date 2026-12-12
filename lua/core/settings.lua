@@ -67,8 +67,8 @@ settings["ai_adapters"] = {
 		adapter = "openai",
 		name = "OpenAI",
 		api_key = "OPENAI_API_KEY",
-		models = { "gpt-4.1-mini", "gpt-5-mini" },
-		default_model = "gpt-4.1-mini",
+		models = { "gpt-6-luna", "gpt-6.1-terra" },
+		default_model = "gpt-6-luna",
 		optional = {
 			-- Disable reasoning for OpenAI reasoning models if needed:
 			-- reasoning_effort = "none",
